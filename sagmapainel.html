@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SAGMA TV · Gestão</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet" />
+    <style>
+        /* ─── Reset & Base ─── */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0b0d15;
+            color: #f0f2f8;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* ─── Animated Background ─── */
+        .bg-glow {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background:
+                radial-gradient(ellipse 70% 50% at 30% 10%, rgba(255, 45, 45, 0.20) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 80% 90%, rgba(255, 189, 89, 0.10) 0%, transparent 50%),
+                radial-gradient(circle at 20% 80%, rgba(255, 45, 45, 0.05) 0%, transparent 40%),
+                linear-gradient(145deg, #0b0d15 0%, #131825 60%, #0b0d15 100%);
+        }
+
+        .star-field {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            border-radius: 50%;
+            background: white;
+            animation: twinkle var(--d) var(--delay) infinite alternate ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0% {
+                opacity: 0.2;
+                transform: scale(1);
+            }
+            100% {
+                opacity: 0.9;
+                transform: scale(1.6);
+            }
+        }
+
+        /* ─── Scroll ─── */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2a2e42;
+            border-radius: 12px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff2d2d;
+        }
+
+        /* ─── Login ─── */
+        #login-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100%;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            transition: opacity 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+
+        .login-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 36px;
+            animation: floatUp 1s ease-out;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 0;
+                transform: translateY(30px) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .login-logo {
+            text-align: center;
+        }
+
+        .login-logo .brand {
+            font-size: 3.8rem;
+            font-weight: 800;
+            letter-spacing: 6px;
+            background: linear-gradient(135deg, #ffffff 0%, #ffbd59 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 60px rgba(255, 45, 45, 0.25);
+        }
+
+        .login-logo .brand span {
+            -webkit-text-fill-color: #ff2d2d;
+            background: none;
+        }
+
+        .login-logo .tagline {
+            font-size: 0.8rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.35);
+            margin-top: 8px;
+            font-weight: 300;
+        }
+
+        .login-card {
+            width: 92%;
+            max-width: 400px;
+            padding: 40px 36px;
+            background: rgba(18, 22, 38, 0.75);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-radius: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .login-card h2 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .login-card .sub {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.4);
+            margin-bottom: 28px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #ffbd59;
+            margin-bottom: 8px;
+        }
+
+        .field-inner {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .field-inner input {
+            width: 100%;
+            padding: 14px 48px 14px 18px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            color: #fff;
+            font-size: 0.95rem;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: all 0.25s ease;
+        }
+
+        .field-inner input:focus {
+            border-color: #ff2d2d;
+            background: rgba(255, 45, 45, 0.06);
+            box-shadow: 0 0 0 4px rgba(255, 45, 45, 0.08);
+        }
+
+        .toggle-pw {
+            position: absolute;
+            right: 14px;
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: color 0.2s;
+        }
+
+        .toggle-pw:hover {
+            color: #ffbd59;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #ff2d2d, #b30000);
+            border: none;
+            border-radius: 14px;
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 30px rgba(255, 45, 45, 0.35);
+            margin-top: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-login::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 40px rgba(255, 45, 45, 0.5);
+        }
+        .btn-login:hover::after {
+            opacity: 1;
+        }
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        /* ─── Header ─── */
+        #main-app {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            padding-top: 76px;
+            min-height: 100vh;
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 72px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5%;
+            z-index: 100;
+            background: rgba(11, 13, 21, 0.75);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 3px;
+            background: linear-gradient(135deg, #fff, #ffbd59);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo span {
+            -webkit-text-fill-color: #ff2d2d;
+            background: none;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 6px;
+        }
+
+        nav ul li a {
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.82rem;
+            font-weight: 500;
+            padding: 8px 18px;
+            border-radius: 30px;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        nav ul li a:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        nav ul li a.active {
+            color: #fff;
+            background: rgba(255, 45, 45, 0.18);
+            box-shadow: inset 0 0 20px rgba(255, 45, 45, 0.06);
+        }
+
+        /* ─── Layout ─── */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 24px 28px 40px;
+        }
+
+        .section-header {
+            margin-bottom: 32px;
+        }
+
+        .section-header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #fff, #ffbd59);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-header p {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.35);
+            margin-top: 4px;
+        }
+
+        /* ─── Tabs ─── */
+        .tabs-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 32px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 6px;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            overflow-x: auto;
+            width: fit-content;
+            max-width: 100%;
+        }
+
+        .tab-btn {
+            padding: 10px 26px;
+            background: transparent;
+            border: none;
+            border-radius: 12px;
+            color: rgba(255, 255, 255, 0.35);
+            cursor: pointer;
+            white-space: nowrap;
+            font-size: 0.78rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.8px;
+            transition: all 0.25s ease;
+            text-transform: uppercase;
+        }
+
+        .tab-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #ff2d2d, #b30000);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(255, 45, 45, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeSlide 0.4s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeSlide {
+            0% {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ─── Cards Grid ─── */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 20px;
+            padding: 24px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 20px;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(255, 45, 45, 0.2), rgba(255, 189, 89, 0.1));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 45, 45, 0.2);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-edit-btns {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            display: flex;
+            gap: 6px;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .card:hover .card-edit-btns {
+            opacity: 1;
+        }
+
+        .btn-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(0, 0, 0, 0.6);
+            color: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            transition: all 0.2s;
+            backdrop-filter: blur(8px);
+        }
+
+        .btn-icon:hover {
+            background: #ff2d2d;
+            color: #fff;
+            border-color: #ff2d2d;
+        }
+
+        .card-icon-wrap {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            background: rgba(255, 45, 45, 0.10);
+            border: 1px solid rgba(255, 45, 45, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+            font-size: 1.3rem;
+            color: #ffbd59;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 4px;
+            letter-spacing: 0.3px;
+        }
+
+        .card-url {
+            font-size: 0.72rem;
+            color: rgba(255, 255, 255, 0.25);
+            word-break: break-all;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: color 0.2s;
+            line-height: 1.5;
+        }
+
+        .card-url:hover {
+            color: #ffbd59;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: auto;
+        }
+
+        .btn-action {
+            flex: 1;
+            padding: 10px 8px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: transparent;
+            color: rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+
+        .btn-action:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        .btn-primary {
+            background: rgba(255, 45, 45, 0.10);
+            border-color: rgba(255, 45, 45, 0.15);
+            color: #ff6b6b;
+        }
+
+        .btn-primary:hover {
+            background: #ff2d2d !important;
+            border-color: #ff2d2d !important;
+            color: #fff !important;
+            box-shadow: 0 4px 20px rgba(255, 45, 45, 0.25);
+        }
+
+        /* ─── Settings ─── */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+        }
+
+        @media (max-width: 820px) {
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+            nav ul {
+                display: none;
+            }
+            .tabs-bar {
+                width: 100%;
+            }
+        }
+
+        .settings-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 24px;
+            padding: 32px;
+            backdrop-filter: blur(8px);
+        }
+
+        .settings-card h2 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #ffbd59;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .settings-card>p {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.35);
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        .settings-btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* ─── Forms ─── */
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #ffbd59;
+            margin-bottom: 7px;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 13px 16px;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            color: #fff;
+            font-size: 0.88rem;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: all 0.25s ease;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            border-color: #ff2d2d;
+            background: rgba(255, 45, 45, 0.05);
+            box-shadow: 0 0 0 4px rgba(255, 45, 45, 0.06);
+        }
+
+        .input-group select option {
+            background: #131825;
+        }
+
+        /* ─── Modal ─── */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .modal-content {
+            width: 92%;
+            max-width: 460px;
+            padding: 36px 32px;
+            background: rgba(18, 22, 38, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 28px;
+            position: relative;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.6);
+            animation: modalPop 0.3s ease;
+        }
+
+        @keyframes modalPop {
+            0% {
+                opacity: 0;
+                transform: scale(0.94) translateY(12px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-header {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #ff2d2d;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 18px;
+            right: 20px;
+            color: rgba(255, 255, 255, 0.25);
+            cursor: pointer;
+            font-size: 1.2rem;
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            transition: all 0.2s;
+        }
+
+        .close-modal:hover {
+            background: rgba(255, 45, 45, 0.12);
+            color: #ff2d2d;
+        }
+
+        /* ─── Toast ─── */
+        #toast-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: rgba(18, 22, 38, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            color: #fff;
+            padding: 14px 22px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-left: 4px solid #ff2d2d;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            0% {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            100% {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast.success {
+            border-left-color: #00e676;
+        }
+        .toast.success i {
+            color: #00e676;
+        }
+        .toast.error {
+            border-left-color: #ff2d2d;
+        }
+        .toast.error i {
+            color: #ff2d2d;
+        }
+
+        /* ─── FAB ─── */
+        .fab {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            width: 58px;
+            height: 58px;
+            background: linear-gradient(135deg, #ff2d2d, #b30000);
+            border-radius: 18px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 8px 32px rgba(255, 45, 45, 0.35);
+            transition: all 0.3s ease;
+            z-index: 90;
+            border: none;
+        }
+
+        .fab:hover {
+            transform: scale(1.08) rotate(90deg);
+            box-shadow: 0 12px 48px rgba(255, 45, 45, 0.5);
+        }
+
+        /* ─── Footer ─── */
+        footer {
+            text-align: center;
+            padding: 40px 0 20px;
+            color: rgba(255, 255, 255, 0.15);
+            font-size: 0.75rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            margin-top: 60px;
+            letter-spacing: 0.5px;
+        }
+
+        /* ─── Empty State ─── */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 70px 20px;
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            display: block;
+            color: rgba(255, 255, 255, 0.08);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-glow"></div>
+    <div class="star-field" id="stars"></div>
+
+    <!-- ─── Login ─── -->
+    <section id="login-screen">
+        <div class="login-wrap">
+            <div class="login-logo">
+                <div class="brand">SAGMA<span>TV</span></div>
+                <div class="tagline">Painel de Gestão</div>
+            </div>
+            <div class="login-card">
+                <h2>Bem-vindo de volta</h2>
+                <p class="sub">Insira sua senha para acessar o painel</p>
+                <div class="field">
+                    <label>Senha de Acesso</label>
+                    <div class="field-inner">
+                        <input type="password" id="password" placeholder="••••••••" autocomplete="off" />
+                        <button type="button" class="toggle-pw" onclick="togglePassword()">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button class="btn-login" onclick="handleLogin()">
+                    <i class="fas fa-sign-in-alt" style="margin-right:10px;"></i>Acessar Painel
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── Main ─── -->
+    <div id="main-app">
+        <header>
+            <div class="logo">SAGMA<span>TV</span></div>
+            <nav>
+                <ul>
+                    <li><a href="#" class="active" onclick="showSection('dashboard', event)"><i class="fas fa-th-large"></i> Painel</a></li>
+                    <li><a href="#" onclick="showSection('settings', event)"><i class="fas fa-cog"></i> Configurações</a></li>
+                    <li><a href="#" onclick="handleLogout(event)"><i class="fas fa-sign-out-alt"></i> Sair</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main class="container">
+            <!-- Dashboard -->
+            <section id="dashboard-section">
+                <div class="section-header">
+                    <h1>Central de Painéis</h1>
+                    <p>Acesse e gerencie todos os seus sistemas em um só lugar</p>
+                </div>
+                <div class="tabs-bar">
+                    <button class="tab-btn active" onclick="switchTab('sistemas', event)"><i class="fas fa-server" style="margin-right:8px;"></i>Sistemas</button>
+                    <button class="tab-btn" onclick="switchTab('m3u', event)"><i class="fas fa-play-circle" style="margin-right:8px;"></i>M3U</button>
+                    <button class="tab-btn" onclick="switchTab('pagamento', event)"><i class="fas fa-coins" style="margin-right:8px;"></i>Pagamento</button>
+                    <button class="tab-btn" onclick="switchTab('codigos', event)"><i class="fas fa-code" style="margin-right:8px;"></i>Códigos</button>
+                </div>
+                <div id="sistemas" class="tab-content active"><div class="cards-grid" id="grid-sistemas"></div></div>
+                <div id="m3u" class="tab-content"><div class="cards-grid" id="grid-m3u"></div></div>
+                <div id="pagamento" class="tab-content"><div class="cards-grid" id="grid-pagamento"></div></div>
+                <div id="codigos" class="tab-content"><div class="cards-grid" id="grid-codigos"></div></div>
+            </section>
+
+            <!-- Settings -->
+            <section id="settings-section" class="hidden">
+                <div class="section-header">
+                    <h1>Configurações</h1>
+                    <p>Gerencie seus dados e adicione novos itens ao painel</p>
+                </div>
+                <div class="settings-grid">
+                    <div class="settings-card">
+                        <h2><i class="fas fa-database"></i> Backup &amp; Dados</h2>
+                        <p>Exporte todas as configurações para um arquivo JSON ou importe de um backup existente.</p>
+                        <div class="settings-btn-group">
+                            <button class="btn-action btn-primary" onclick="exportData()"><i class="fas fa-download"></i> Exportar JSON</button>
+                            <label class="btn-action" style="cursor:pointer;"><i class="fas fa-upload"></i> Importar JSON
+                                <input type="file" id="import-file" style="display:none;" onchange="importData(event)" />
+                            </label>
+                            <button class="btn-action" onclick="resetToDefault()" style="border-color:rgba(255,45,45,0.2);color:#ff6b6b;"><i class="fas fa-undo"></i> Resetar</button>
+                        </div>
+                    </div>
+                    <div class="settings-card">
+                        <h2><i class="fas fa-plus-circle"></i> Adicionar Item</h2>
+                        <form id="add-item-form" onsubmit="handleAddItem(event)">
+                            <div class="input-group">
+                                <label>Categoria</label>
+                                <select id="item-category">
+                                    <option value="sistemas">Sistemas</option>
+                                    <option value="m3u">M3U</option>
+                                    <option value="pagamento">Pagamento</option>
+                                    <option value="codigos">Códigos</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>Nome</label>
+                                <input type="text" id="item-name" required placeholder="Ex: Painel VIP" />
+                            </div>
+                            <div class="input-group">
+                                <label>URL / Link</label>
+                                <input type="text" id="item-url" required placeholder="https://..." />
+                            </div>
+                            <div class="input-group">
+                                <label>Ícone (Font Awesome)</label>
+                                <input type="text" id="item-icon" placeholder="fa-solid fa-link" />
+                            </div>
+                            <button type="submit" class="btn-login" style="margin-top:4px;"><i class="fas fa-save" style="margin-right:10px;"></i>Salvar</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <button class="fab" onclick="showSection('settings')" title="Adicionar Item">
+            <i class="fas fa-plus"></i>
+        </button>
+
+        <footer><p>&copy; 2026 SAGMA TV &mdash; Todos os direitos reservados</p></footer>
+    </div>
+
+    <!-- ─── Edit Modal ─── -->
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('edit-modal')"><i class="fas fa-times"></i></span>
+            <div class="modal-header"><i class="fas fa-edit"></i> Editar Item</div>
+            <form id="edit-item-form" onsubmit="handleUpdateItem(event)">
+                <input type="hidden" id="edit-item-id" />
+                <input type="hidden" id="edit-item-category" />
+                <div class="input-group">
+                    <label>Nome</label>
+                    <input type="text" id="edit-item-name" required />
+                </div>
+                <div class="input-group">
+                    <label>URL / Link</label>
+                    <input type="text" id="edit-item-url" required />
+                </div>
+                <div class="input-group">
+                    <label>Ícone (Font Awesome)</label>
+                    <input type="text" id="edit-item-icon" />
+                </div>
+                <button type="submit" class="btn-login"><i class="fas fa-check" style="margin-right:10px;"></i>Atualizar</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script>
+        // ─── Default Data ───
+        const defaultData = {
+            sistemas: [
+                { id: 1, name: "PAINEL TOPGESTOR", url: "https://topgestor.me/customer/list", icon: "fa-solid fa-gears" },
+                { id: 2, name: "PAINEL UNIP", url: "https://searchdefense.top/#/login", icon: "fa-solid fa-shield-halved" },
+                { id: 3, name: "PAINEL NEXUSP", url: "https://painel.papagaio.watch/#/dashboard", icon: "fa-solid fa-bolt" },
+                { id: 5, name: "PAINEL IBOSSOL", url: "https://ibosol.com", icon: "fa-solid fa-server" },
+                { id: 6, name: "PAINEL IBO PRO", url: "https://cms.iboproapp.com", icon: "fa-solid fa-user-tie" },
+                { id: 7, name: "PAINEL CSNET STLT", url: "http://painelvip.ddns.net/painel/login.php", icon: "fa-solid fa-server" },
+                { id: 8, name: "PAINEL TOP CS-CABO", url: "http://paineltoppp.ddns.net/painel/login.php", icon: "fa-solid fa-server" },
+                { id: 9, name: "PAINEL FOX-CABO", url: "http://painelfox.ddns.net/painel/login.php", icon: "fa-solid fa-server" }
+            ],
+            m3u: [
+                { id: 20, name: "IBO REVENDA", url: "https://gerenciaapp.top", icon: "fa-solid fa-users-gear" },
+                { id: 21, name: "IBO PLAYER PRO", url: "https://iboplayer.pro/manage-playlists/list/", icon: "fa-solid fa-play" },
+                { id: 22, name: "IBO PLAYER", url: "https://iboplayer.com/device/login", icon: "fa-solid fa-play-circle" },
+                { id: 23, name: "XCLOUD", url: "https://panel.xtream.cloud", icon: "fa-solid fa-cloud" },
+                { id: 24, name: "CLOUDDY", url: "https://console.clouddy.online/user/auth/login", icon: "fa-solid fa-cloud-arrow-up" },
+                { id: 25, name: "SSIPTV", url: "https://www.ss-iptv.com/en/users/playlist", icon: "fa-solid fa-tv" },
+                { id: 26, name: "SETIPTV", url: "https://setsysteme.com", icon: "fa-solid fa-tv" },
+                { id: 27, name: "ORAPLAYER", url: "https://www.oraplayer.eu/Authentication", icon: "fa-solid fa-play" },
+                { id: 28, name: "SMARTONE", url: "https://smartone-iptv.com/plugin/smart_one/main_generate", icon: "fa-solid fa-tv" },
+                { id: 29, name: "QUICK PLAYER", url: "https://quickplayer.app/#/upload-playlist", icon: "fa-solid fa-play" },
+                { id: 30, name: "VU PLAYER PRO", url: "https://vuproplayer.com/login", icon: "fa-solid fa-play" },
+                { id: 31, name: "DUPLEXPLAY", url: "https://edit.duplexplay.com", icon: "fa-solid fa-display" },
+                { id: 32, name: "BOB PLAYER", url: "https://bobplayer.com/login", icon: "fa-solid fa-play" }
+            ],
+            pagamento: [
+                { id: 10, name: "FASTDEPIX", url: "https://fastdepix.space/partner/dashboard_legado.php", icon: "fa-solid fa-coins" },
+                { id: 11, name: "UPDEPIX", url: "https://updepix.com/login", icon: "fa-solid fa-chart-line" },
+                { id: 12, name: "LYNXPIX", url: "https://lynxpix.cc/app", icon: "fa-solid fa-qrcode" },
+                { id: 13, name: "GERAR PIX (DEPIX)", url: "https://fastdepix-qdgmfuyg.manus.space", icon: "fa-solid fa-qrcode" },
+                { id: 14, name: "GERAR PIX (LYNXPIX)", url: "https://pixcheckout-hv9slxl6.manus.space", icon: "fa-solid fa-qrcode" }
+            ],
+            codigos: []
+        };
+
+        let appData = JSON.parse(localStorage.getItem('sagma_data')) || defaultData;
+
+        // ─── Stars ───
+        function createStars() {
+            const container = document.getElementById('stars');
+            for (let i = 0; i < 150; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 2.2 + 0.6;
+                star.style.cssText = `
+                    width:${size}px; height:${size}px;
+                    left:${Math.random() * 100}%;
+                    top:${Math.random() * 100}%;
+                    --d:${2 + Math.random() * 5}s;
+                    --delay:${Math.random() * 5}s;
+                `;
+                container.appendChild(star);
+            }
+        }
+
+        // ─── Auth ───
+        function handleLogin() {
+            const pass = document.getElementById('password').value;
+            if (pass === 'sagma') {
+                const login = document.getElementById('login-screen');
+                login.style.opacity = '0';
+                setTimeout(() => {
+                    login.style.display = 'none';
+                    const app = document.getElementById('main-app');
+                    app.style.display = 'block';
+                    setTimeout(() => app.style.opacity = '1', 50);
+                    renderAll();
+                    showToast('Bem-vindo ao SAGMA TV!', 'success');
+                }, 500);
+            } else {
+                showToast('Senha incorreta!', 'error');
+                document.getElementById('password').style.borderColor = '#ff2d2d';
+                setTimeout(() => document.getElementById('password').style.borderColor = '', 1200);
+            }
+        }
+
+        function handleLogout(e) {
+            e.preventDefault();
+            location.reload();
+        }
+
+        function togglePassword() {
+            const input = document.getElementById('password');
+            const icon = document.querySelector('.toggle-pw i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        // ─── Navigation ───
+        function showSection(section, e) {
+            if (e) e.preventDefault();
+            const dash = document.getElementById('dashboard-section');
+            const sett = document.getElementById('settings-section');
+            const links = document.querySelectorAll('nav ul li a');
+            links.forEach(l => l.classList.remove('active'));
+            if (section === 'dashboard') {
+                dash.classList.remove('hidden');
+                sett.classList.add('hidden');
+                links[0].classList.add('active');
+            } else {
+                dash.classList.add('hidden');
+                sett.classList.remove('hidden');
+                links[1].classList.add('active');
+            }
+        }
+
+        function switchTab(tabId, e) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            if (e) e.currentTarget.classList.add('active');
+        }
+
+        // ─── Render ───
+        function renderAll() {
+            renderCategory('sistemas', 'grid-sistemas');
+            renderCategory('m3u', 'grid-m3u');
+            renderCategory('pagamento', 'grid-pagamento');
+            renderCategory('codigos', 'grid-codigos');
+        }
+
+        function renderCategory(category, gridId) {
+            const grid = document.getElementById(gridId);
+            if (!grid) return;
+            grid.innerHTML = '';
+            
+            if (!appData[category] || appData[category].length === 0) {
+                grid.innerHTML = `<div class="empty-state"><i class="fas fa-inbox"></i><p>Nenhum item nesta categoria.</p></div>`;
+                return;
+            }
+            
+            appData[category].forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-edit-btns">
+                        <button class="btn-icon" onclick="openEditModal('${category}', ${item.id})" title="Editar"><i class="fas fa-pen"></i></button>
+                        <button class="btn-icon" onclick="deleteItem('${category}', ${item.id})" title="Remover"><i class="fas fa-trash"></i></button>
+                    </div>
+                    <div class="card-icon-wrap"><i class="${item.icon || 'fa-solid fa-link'}"></i></div>
+                    <div class="card-title">${item.name}</div>
+                    <div class="card-url" onclick="copyToClipboard('${item.url}')" title="Clique para copiar">${item.url}</div>
+                    <div class="card-actions">
+                        <a href="${item.url}" target="_blank" class="btn-action btn-primary"><i class="fas fa-external-link-alt"></i> Acessar</a>
+                        <button class="btn-action" onclick="copyToClipboard('${item.url}')"><i class="fas fa-copy"></i> Copiar</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ─── CRUD ───
+        function handleAddItem(e) {
+            e.preventDefault();
+            const category = document.getElementById('item-category').value;
+            const name = document.getElementById('item-name').value;
+            const url = document.getElementById('item-url').value;
+            const icon = document.getElementById('item-icon').value || 'fa-solid fa-link';
+            
+            if (!appData[category]) appData[category] = [];
+            appData[category].push({ id: Date.now(), name, url, icon });
+            saveData();
+            renderAll();
+            e.target.reset();
+            showToast('Item adicionado com sucesso!', 'success');
+            showSection('dashboard');
+        }
+
+        function deleteItem(category, id) {
+            if (confirm('Remover este item?')) {
+                appData[category] = appData[category].filter(i => i.id !== id);
+                saveData();
+                renderAll();
+                showToast('Item removido!', 'success');
+            }
+        }
+
+        function openEditModal(category, id) {
+            const item = appData[category].find(i => i.id === id);
+            if (!item) return;
+            
+            document.getElementById('edit-item-id').value = id;
+            document.getElementById('edit-item-category').value = category;
+            document.getElementById('edit-item-name').value = item.name;
+            document.getElementById('edit-item-url').value = item.url;
+            document.getElementById('edit-item-icon').value = item.icon || '';
+            document.getElementById('edit-modal').style.display = 'flex';
+        }
+
+        function handleUpdateItem(e) {
+            e.preventDefault();
+            const id = parseInt(document.getElementById('edit-item-id').value);
+            const category = document.getElementById('edit-item-category').value;
+            const name = document.getElementById('edit-item-name').value;
+            const url = document.getElementById('edit-item-url').value;
+            const icon = document.getElementById('edit-item-icon').value || 'fa-solid fa-link';
+            
+            const idx = appData[category].findIndex(i => i.id === id);
+            if (idx !== -1) {
+                appData[category][idx] = { ...appData[category][idx], name, url, icon };
+                saveData();
+                renderAll();
+                closeModal('edit-modal');
+                showToast('Item atualizado!', 'success');
+            }
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        // ─── Backup ───
+        function exportData() {
+            const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `sagma_backup_${new Date().toISOString().slice(0,10)}.json`;
+            link.click();
+            showToast('Backup exportado!', 'success');
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported.sistemas && imported.m3u && imported.pagamento) {
+                        appData = imported;
+                        saveData();
+                        renderAll();
+                        showToast('Dados importados com sucesso!', 'success');
+                    } else throw new Error();
+                } catch {
+                    showToast('Erro ao importar arquivo!', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function resetToDefault() {
+            if (confirm('Resetar para o padrão? Todas as alterações serão perdidas.')) {
+                appData = JSON.parse(JSON.stringify(defaultData));
+                saveData();
+                renderAll();
+                showToast('Resetado para o padrão!', 'success');
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('sagma_data', JSON.stringify(appData));
+        }
+
+        // ─── Utils ───
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text)
+                .then(() => showToast('Link copiado!', 'success'))
+                .catch(() => showToast('Erro ao copiar.', 'error'));
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+            toast.innerHTML = `<i class="fas ${icon}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 350);
+            }, 3000);
+        }
+
+        // ─── Enter key on login ───
+        document.addEventListener('DOMContentLoaded', function() {
+            createStars();
+            document.getElementById('password').addEventListener('keypress', e => {
+                if (e.key === 'Enter') handleLogin();
+            });
+        });
+    </script>
+</body>
+</html>
